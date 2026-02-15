@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>STUDIO STENCIL ULTRA - Traitement IA Avancé</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@500;700&display=swap');
+        
+        body { 
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%); 
+            color: #fff; 
+            font-family: 'Rajdhani', sans-serif; 
+            overflow-x: hidden;
+        }
+        
+        .sidebar { 
+            background: linear-gradient(180deg, #111 0%, #0a0a0a 100%); 
+            border-right: 2px solid #222; 
+            box-shadow: 5px 0 20px rgba(0,0,0,0.5);
+        }
+        
+        .view-card { 
+            background: #000; 
+            border-radius: 12px; 
+            border: 1px solid #333; 
+            position: relative; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.6);
+            transition: all 0.3s ease;
+        }
+        
+        .view-card:hover {
+            border-color: #00d4ff;
+            box-shadow: 0 4px 30px rgba(0,212,255,0.4);
+        }
+        
+        .label-tag { 
+            position: absolute; 
+            top: 12px; 
+            left: 12px; 
+            background: rgba(0,0,0,0.95); 
+            border: 2px solid #00d4ff; 
+            border-radius: 4px; 
+            padding: 4px 12px; 
+            font-size: 10px; 
+            font-weight: 900; 
+            color: #00d4ff; 
+            z-index: 50; 
+            text-transform: uppercase;
+            font-family: 'Orbitron', sans-serif;
+            letter-spacing: 0.1em;
+            box-shadow: 0 0 10px rgba(0,212,255,0.5);
+        }
+        
+        canvas, img { 
+            max-width: 98%; 
+            max-height: 98%; 
+            object-fit: contain; 
+        }
+        
+        input[type=range] { 
+            accent-color: #00d4ff; 
+            cursor: pointer; 
+            height: 6px; 
+            width: 100%;
+            background: #222;
+            border-radius: 3px;
+        }
+        
+        input[type=range]::-webkit-slider-thumb {
+            width: 16px;
+            height: 16px;
+            background: linear-gradient(135deg, #00d4ff, #0080ff);
+            box-shadow: 0 0 8px rgba(0,212,255,0.8);
+            border-radius: 50%;
+        }
+        
+        .section-title { 
+            font-size: 11px; 
+            font-weight: 900; 
+            color: #00d4ff; 
+            letter-spacing: 0.15em; 
+            text-transform: uppercase; 
+            border-bottom: 2px solid #222; 
+            padding-bottom: 10px; 
+            margin-bottom: 18px;
+            font-family: 'Orbitron', sans-serif;
+        }
+        
+        .ink-pastille { 
+            width: 38px; 
+            height: 38px; 
+            border-radius: 50%; 
+            border: 2px solid #444;
+            transition: all 0.2s ease;
+        }
+        
+        .ink-pastille:hover {
+            transform: scale(1.1);
+            border-color: #00d4ff;
+        }
+        
+        .ink-container { 
+            position: absolute; 
+            bottom: 25px; 
+            left: 50%; 
+            transform: translateX(-50%); 
+            background: rgba(0,0,0,0.98); 
+            padding: 15px 30px; 
+            border-radius: 50px; 
+            border: 2px solid #333; 
+            display: flex; 
+            gap: 18px; 
+            z-index: 100; 
+            backdrop-filter: blur(15px);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+        }
+        
+        .btn-action {
+            background: linear-gradient(135deg, #00d4ff, #0080ff);
+            border: none;
+            color: #000;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,212,255,0.4);
+        }
+        
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(0,212,255,0.6);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid #444;
+            color: #aaa;
+            font-weight: 700;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            border-color: #00d4ff;
+            color: #00d4ff;
+            box-shadow: 0 0 15px rgba(0,212,255,0.3);
+        }
+
+        .btn-secondary.active {
+            background: linear-gradient(135deg, #00d4ff, #0080ff);
+            border-color: #00d4ff;
+            color: #000;
+        }
+        
+        .slider-value {
+            color: #00d4ff;
+            font-weight: 700;
+            font-size: 13px;
+        }
+        
+        select {
+            background: #1a1a1a;
+            border: 2px solid #333;
+            color: #fff;
+            font-weight: 700;
+            transition: all 0.2s ease;
+        }
+        
+        select:focus {
+            border-color: #00d4ff;
+            outline: none;
+            box-shadow: 0 0 10px rgba(0,212,255,0.3);
+        }
+
+        .preset-btn {
+            padding: 0.5rem 1rem;
+            background: #1a1a1a;
+            border: 2px solid #333;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #aaa;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .preset-btn:hover {
+            border-color: #00d4ff;
+            color: #00d4ff;
+        }
+
+        .preset-btn.active {
+            background: linear-gradient(135deg, #00d4ff, #0080ff);
+            border-color: #00d4ff;
+            color: #000;
+        }
+
+        .processing-badge {
+            position: absolute;
+            top: 50px;
+            right: 12px;
+            background: rgba(0,212,255,0.2);
+            border: 1px solid #00d4ff;
+            border-radius: 4px;
+            padding: 4px 10px;
+            font-size: 9px;
+            font-weight: 700;
+            color: #00d4ff;
+            z-index: 50;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #333;
+            transition: 0.3s;
+            border-radius: 24px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: #666;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background: linear-gradient(135deg, #00d4ff, #0080ff);
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(20px);
+            background-color: #000;
+        }
+    </style>
+</head>
+<body class="flex flex-col h-screen">
+
+    <header class="p-5 bg-[#0a0a0a] border-b-2 border-zinc-900 flex justify-between items-center z-50 shadow-lg">
+        <h1 class="text-2xl font-black tracking-tight uppercase leading-none" style="font-family: 'Orbitron', sans-serif;">
+            STUDIO STENCIL <span class="text-[#00d4ff]">ULTRA</span>
+        </h1>
+        <div class="flex gap-4 items-center">
+            <span class="text-[9px] text-zinc-500 uppercase tracking-wider">Multi-Scale Analysis • Morphological Ops • Advanced Convolution</span>
+            <label for="upload" class="bg-gradient-to-r from-[#00d4ff] to-[#0080ff] text-black text-xs font-black px-10 py-3 rounded-full hover:shadow-lg hover:shadow-cyan-500/50 uppercase transition-all cursor-pointer">
+                Charger Image
+            </label>
+        </div>
+        <input type="file" id="upload" class="hidden" accept="image/*">
+    </header>
+
+    <div class="flex flex-1 overflow-hidden">
+        <!-- SIDEBAR -->
+        <aside class="w-96 sidebar p-6 flex flex-col gap-5 overflow-y-auto">
+            
+            <!-- Préréglages -->
+            <div class="space-y-3">
+                <h3 class="section-title">⚡ Préréglages Pro</h3>
+                <div class="grid grid-cols-2 gap-2">
+                    <button class="preset-btn active" data-preset="ultra">Ultra Clean</button>
+                    <button class="preset-btn" data-preset="detailed">High Detail</button>
+                    <button class="preset-btn" data-preset="bold">Bold Lines</button>
+                    <button class="preset-btn" data-preset="soft">Soft Artistic</button>
+                </div>
+            </div>
+
+            <!-- Section 1: Filtrage Avancé -->
+            <div class="space-y-3">
+                <h3 class="section-title">1. Filtrage Convolution 2D</h3>
+                
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-[10px] font-bold text-zinc-400 uppercase">Gaussien Adaptatif</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="adaptive-gaussian" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-xs mb-2 font-bold text-zinc-400">
+                        <span>SIGMA GAUSSIEN</span>
+                        <span class="slider-value" id="sigma-val">1.8</span>
+                    </div>
+                    <input type="range" id="sigma-slider" min="0.5" max="5.0" step="0.1" value="1.8">
+                    <p class="text-[8px] text-zinc-500 mt-1">Kernel size auto-calculé (⌈6σ⌉)</p>
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-xs mb-2 font-bold text-zinc-400">
+                        <span>SHARPENING</span>
+                        <span class="slider-value" id="sharp-val">0.3</span>
+                    </div>
+                    <input type="range" id="sharpen-slider" min="0" max="1.0" step="0.05" value="0.3">
+                    <p class="text-[8px] text-zinc-500 mt-1">Laplacien unsharp mask</p>
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-xs mb-2 font-bold text-zinc-400">
+                        <span>CONTRASTE CLAHE</span>
+                        <span class="slider-value" id="clahe-val">1.8</span>
+                    </div>
+                    <input type="range" id="clahe-slider" min="1.0" max="4.0" step="0.1" value="1.8">
+                    <p class="text-[8px] text-zinc-500 mt-1">Contrast Limited Adaptive Histogram Eq.</p>
+                </div>
+            </div>
+
+            <!-- Section 2: Détection Multi-Échelle -->
+            <div class="space-y-3">
+                <h3 class="section-title">2. Analyse Multi-Échelle Canny</h3>
+                
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-[10px] font-bold text-zinc-400 uppercase">Multi-Scale Fusion</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="multiscale" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-xs mb-2 font-bold text-zinc-400">
+                        <span>SEUIL BAS</span>
+                        <span class="slider-value" id="low-val">30</span>
+                    </div>
+                    <input type="range" id="low-threshold" min="10" max="100" step="5" value="30">
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-xs mb-2 font-bold text-zinc-400">
+                        <span>SEUIL HAUT</span>
+                        <span class="slider-value" id="high-val">75</span>
+                    </div>
+                    <input type="range" id="high-threshold" min="20" max="150" step="5" value="75">
+                </div>
+            </div>
+
+            <!-- Section 3: Morphologie -->
+            <div class="space-y-3">
+                <h3 class="section-title">3. Opérations Morphologiques</h3>
+                
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-[10px] font-bold text-zinc-400 uppercase">Auto-Cleaning</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="morphology" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-xs mb-2 font-bold text-zinc-400">
+                        <span>CLOSING (Fermeture)</span>
+                        <span class="slider-value" id="closing-val">1</span>
+                    </div>
+                    <input type="range" id="closing-slider" min="0" max="3" step="1" value="1">
+                    <p class="text-[8px] text-zinc-500 mt-1">Comble les petits trous</p>
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-xs mb-2 font-bold text-zinc-400">
+                        <span>OPENING (Ouverture)</span>
+                        <span class="slider-value" id="opening-val">1</span>
+                    </div>
+                    <input type="range" id="opening-slider" min="0" max="3" step="1" value="1">
+                    <p class="text-[8px] text-zinc-500 mt-1">Supprime le bruit isolé</p>
+                </div>
+
+                <div>
+                    <div class="flex justify-between text-xs mb-2 font-bold text-zinc-400">
+                        <span>ÉPAISSEUR LIGNES</span>
+                        <span class="slider-value" id="thick-val">1.2</span>
+                    </div>
+                    <input type="range" id="line-thickness" min="0.5" max="4.0" step="0.1" value="1.2">
+                </div>
+            </div>
+
+            <!-- Section 4: Greywash -->
+            <div class="space-y-3">
+                <h3 class="section-title">4. Set Greywash (7 Caps)</h3>
+                <select id="ink-set" class="w-full p-3 rounded-lg text-xs font-bold uppercase">
+                    <option value="pantera">Pantera Ink Set (7)</option>
+                    <option value="empire">Empire Grey Wash (7)</option>
+                    <option value="dynamic">Dynamic Grey Wash (7)</option>
+                </select>
+
+                <div>
+                    <div class="flex justify-between text-xs mb-2 font-bold text-zinc-400">
+                        <span>OPACITÉ VOLUME</span>
+                        <span class="slider-value" id="opacity-val">35%</span>
+                    </div>
+                    <input type="range" id="opacity-slider" min="0" max="100" step="5" value="35">
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="mt-auto space-y-3">
+                <button id="btn-compare" class="btn-secondary w-full py-3 rounded-lg text-xs font-bold uppercase">
+                    👁️ Comparer Original
+                </button>
+                <button id="btn-invert" class="btn-secondary w-full py-3 rounded-lg text-xs font-bold uppercase">
+                    🔄 Inverser
+                </button>
+                <button onclick="exportStencil()" class="btn-action w-full py-4 rounded-lg text-xs font-black uppercase tracking-widest shadow-lg">
+                    💾 Exporter PNG
+                </button>
+            </div>
+        </aside>
+
+        <!-- MAIN GRID - 3 WINDOWS -->
+        <main class="flex-1 p-5 grid grid-cols-3 gap-5 bg-[#050505] relative">
+            
+            <!-- Fenêtre 1: Photo Originale -->
+            <div class="view-card">
+                <span class="label-tag" style="border-color:#666; color:#aaa">Fenêtre 1 • Original</span>
+                <img id="ref-img" class="hidden">
+                <div id="placeholder-1" class="text-center text-zinc-600">
+                    <div class="text-6xl mb-4">📷</div>
+                    <p class="text-sm font-bold">Image source</p>
+                </div>
+            </div>
+
+            <!-- Fenêtre 2: Guide Volume -->
+            <div class="view-card">
+                <span class="label-tag">Fenêtre 2 • Guide Volume (7 Tons)</span>
+                <canvas id="canvas-volume"></canvas>
+                <div id="placeholder-2" class="text-center text-zinc-600">
+                    <div class="text-6xl mb-4">🎨</div>
+                    <p class="text-sm font-bold">Posterisé 7 tons</p>
+                </div>
+            </div>
+
+            <!-- Fenêtre 3: Stencil Ultra -->
+            <div class="view-card" style="border-color: rgba(0,212,255,0.5)">
+                <span class="label-tag">Fenêtre 3 • Stencil Ultra (Multi-Scale)</span>
+                <span class="processing-badge" id="process-badge" style="display:none;">⚡ Processing...</span>
+                <canvas id="canvas-mixed"></canvas>
+                <div id="placeholder-3" class="text-center text-zinc-600">
+                    <div class="text-6xl mb-4">✏️</div>
+                    <p class="text-sm font-bold">Stencil professionnel</p>
+                </div>
+            </div>
+
+            <!-- Légende Greywash -->
+            <div class="ink-container" id="ink-legend"></div>
+        </main>
+    </div>
+
+    <script>
+        const upload = document.getElementById('upload');
+        const refImg = document.getElementById('ref-img');
+        const cVolume = document.getElementById('canvas-volume'), ctxVolume = cVolume.getContext('2d');
+        const cMixed = document.getElementById('canvas-mixed'), ctxMixed = cMixed.getContext('2d');
+        
+        let activeImg = null;
+        let isInverted = false;
+        let isComparing = false;
+        let volumeImageData = null;
+        let currentPreset = 'ultra';
+
+        const INK_SETS = {
+            pantera: [0, 42, 85, 128, 170, 213, 255],
+            empire: [0, 38, 76, 115, 153, 191, 230],
+            dynamic: [0, 45, 90, 135, 180, 225, 255]
+        };
+
+        const LABELS = ["Cap 1", "Cap 2", "Cap 3", "Cap 4", "Cap 5", "Cap 6", "Cap 7"];
+
+        // Préréglages ultra-sophistiqués
+        const PRESETS = {
+            ultra: {
+                sigma: 1.8,
+                sharpen: 0.3,
+                clahe: 1.8,
+                lowThreshold: 30,
+                highThreshold: 75,
+                closing: 1,
+                opening: 1,
+                lineThickness: 1.2,
+                multiscale: true,
+                morphology: true
+            },
+            detailed: {
+                sigma: 1.2,
+                sharpen: 0.5,
+                clahe: 2.2,
+                lowThreshold: 25,
+                highThreshold: 70,
+                closing: 0,
+                opening: 1,
+                lineThickness: 0.8,
+                multiscale: true,
+                morphology: true
+            },
+            bold: {
+                sigma: 2.5,
+                sharpen: 0.2,
+                clahe: 1.5,
+                lowThreshold: 40,
+                highThreshold: 90,
+                closing: 2,
+                opening: 0,
+                lineThickness: 2.5,
+                multiscale: false,
+                morphology: true
+            },
+            soft: {
+                sigma: 2.2,
+                sharpen: 0.1,
+                clahe: 1.4,
+                lowThreshold: 35,
+                highThreshold: 80,
+                closing: 1,
+                opening: 2,
+                lineThickness: 1.5,
+                multiscale: true,
+                morphology: true
+            }
+        };
+
+        // Gestion des préréglages
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                currentPreset = this.dataset.preset;
+                applyPreset(currentPreset);
+            });
+        });
+
+        function applyPreset(preset) {
+            const p = PRESETS[preset];
+            document.getElementById('sigma-slider').value = p.sigma;
+            document.getElementById('sharpen-slider').value = p.sharpen;
+            document.getElementById('clahe-slider').value = p.clahe;
+            document.getElementById('low-threshold').value = p.lowThreshold;
+            document.getElementById('high-threshold').value = p.highThreshold;
+            document.getElementById('closing-slider').value = p.closing;
+            document.getElementById('opening-slider').value = p.opening;
+            document.getElementById('line-thickness').value = p.lineThickness;
+            document.getElementById('multiscale').checked = p.multiscale;
+            document.getElementById('morphology').checked = p.morphology;
+            if (activeImg) process();
+        }
+
+        // Upload handler
+        upload.onchange = (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                activeImg = new Image();
+                activeImg.onload = () => { 
+                    refImg.src = activeImg.src; 
+                    refImg.classList.remove('hidden');
+                    document.getElementById('placeholder-1').classList.add('hidden');
+                    document.getElementById('placeholder-2').classList.add('hidden');
+                    document.getElementById('placeholder-3').classList.add('hidden');
+                    process(); 
+                };
+                activeImg.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        };
+
+        function process() {
+            if (!activeImg) return;
+
+            document.getElementById('process-badge').style.display = 'block';
+
+            setTimeout(() => {
+                const w = activeImg.width, h = activeImg.height;
+                cVolume.width = cMixed.width = w;
+                cVolume.height = cMixed.height = h;
+
+                // Récupération paramètres
+                const sigma = parseFloat(document.getElementById('sigma-slider').value);
+                const sharpen = parseFloat(document.getElementById('sharpen-slider').value);
+                const clahe = parseFloat(document.getElementById('clahe-slider').value);
+                const lowThreshold = parseInt(document.getElementById('low-threshold').value);
+                const highThreshold = parseInt(document.getElementById('high-threshold').value);
+                const closing = parseInt(document.getElementById('closing-slider').value);
+                const opening = parseInt(document.getElementById('opening-slider').value);
+                const lineThickness = parseFloat(document.getElementById('line-thickness').value);
+                const opacity = parseInt(document.getElementById('opacity-slider').value);
+                const palette = INK_SETS[document.getElementById('ink-set').value];
+                const useMultiscale = document.getElementById('multiscale').checked;
+                const useMorphology = document.getElementById('morphology').checked;
+
+                // Update affichage valeurs
+                document.getElementById('sigma-val').innerText = sigma.toFixed(1);
+                document.getElementById('sharp-val').innerText = sharpen.toFixed(2);
+                document.getElementById('clahe-val').innerText = clahe.toFixed(1);
+                document.getElementById('low-val').innerText = lowThreshold;
+                document.getElementById('high-val').innerText = highThreshold;
+                document.getElementById('closing-val').innerText = closing;
+                document.getElementById('opening-val').innerText = opening;
+                document.getElementById('thick-val').innerText = lineThickness.toFixed(1);
+                document.getElementById('opacity-val').innerText = opacity + '%';
+
+                // Canvas temporaire pour preprocessing
+                const tCanvas = document.createElement('canvas');
+                tCanvas.width = w; tCanvas.height = h;
+                const tCtx = tCanvas.getContext('2d');
+                
+                // Dessiner l'image originale
+                tCtx.drawImage(activeImg, 0, 0);
+                let imgData = tCtx.getImageData(0, 0, w, h);
+
+                // ÉTAPE 1: Conversion en niveaux de gris
+                let gray = new Float32Array(w * h);
+                for (let i = 0; i < imgData.data.length; i += 4) {
+                    gray[i / 4] = 0.299 * imgData.data[i] + 0.587 * imgData.data[i + 1] + 0.114 * imgData.data[i + 2];
+                }
+
+                // ÉTAPE 2: Filtrage Gaussien Adaptatif
+                gray = applyGaussianBlur(gray, w, h, sigma);
+
+                // ÉTAPE 3: Unsharp Masking (Sharpening)
+                if (sharpen > 0) {
+                    gray = applyUnsharpMask(gray, w, h, sharpen);
+                }
+
+                // ÉTAPE 4: CLAHE (Contrast Limited Adaptive Histogram Equalization)
+                gray = applyCLAHE(gray, w, h, clahe);
+
+                // FENÊTRE 2: GUIDE VOLUME
+                generateVolumeGuide(w, h, gray, palette);
+
+                // FENÊTRE 3: STENCIL ULTRA avec Multi-Scale Canny
+                generateUltraStencil(w, h, gray, lowThreshold, highThreshold, lineThickness, opacity, closing, opening, useMultiscale, useMorphology);
+
+                // Update légende
+                updateInkLegend(palette);
+
+                document.getElementById('process-badge').style.display = 'none';
+            }, 50);
+        }
+
+        // FILTRAGE GAUSSIEN 2D AVEC CONVOLUTION
+        function applyGaussianBlur(gray, w, h, sigma) {
+            const kernelSize = Math.ceil(sigma * 6) | 1; // Impair
+            const kernel = createGaussianKernel(kernelSize, sigma);
+            return convolve2D(gray, w, h, kernel, kernelSize);
+        }
+
+        function createGaussianKernel(size, sigma) {
+            const kernel = new Float32Array(size * size);
+            const center = Math.floor(size / 2);
+            let sum = 0;
+            
+            for (let y = 0; y < size; y++) {
+                for (let x = 0; x < size; x++) {
+                    const dx = x - center;
+                    const dy = y - center;
+                    const value = Math.exp(-(dx * dx + dy * dy) / (2 * sigma * sigma));
+                    kernel[y * size + x] = value;
+                    sum += value;
+                }
+            }
+            
+            // Normalisation
+            for (let i = 0; i < kernel.length; i++) {
+                kernel[i] /= sum;
+            }
+            
+            return kernel;
+        }
+
+        function convolve2D(gray, w, h, kernel, kSize) {
+            const result = new Float32Array(w * h);
+            const kHalf = Math.floor(kSize / 2);
+            
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    let sum = 0;
+                    
+                    for (let ky = 0; ky < kSize; ky++) {
+                        for (let kx = 0; kx < kSize; kx++) {
+                            const py = Math.min(Math.max(y + ky - kHalf, 0), h - 1);
+                            const px = Math.min(Math.max(x + kx - kHalf, 0), w - 1);
+                            sum += gray[py * w + px] * kernel[ky * kSize + kx];
+                        }
+                    }
+                    
+                    result[y * w + x] = sum;
+                }
+            }
+            
+            return result;
+        }
+
+        // UNSHARP MASKING (Sharpening via Laplacien)
+        function applyUnsharpMask(gray, w, h, amount) {
+            const laplacian = [-1, -1, -1, -1, 8, -1, -1, -1, -1];
+            const result = new Float32Array(w * h);
+            
+            for (let y = 1; y < h - 1; y++) {
+                for (let x = 1; x < w - 1; x++) {
+                    const i = y * w + x;
+                    let sum = 0;
+                    
+                    for (let ky = -1; ky <= 1; ky++) {
+                        for (let kx = -1; kx <= 1; kx++) {
+                            const idx = (y + ky) * w + (x + kx);
+                            const kernelIdx = (ky + 1) * 3 + (kx + 1);
+                            sum += gray[idx] * laplacian[kernelIdx];
+                        }
+                    }
+                    
+                    result[i] = Math.max(0, Math.min(255, gray[i] + amount * sum));
+                }
+            }
+            
+            // Copier les bords
+            for (let x = 0; x < w; x++) {
+                result[x] = gray[x];
+                result[(h - 1) * w + x] = gray[(h - 1) * w + x];
+            }
+            for (let y = 0; y < h; y++) {
+                result[y * w] = gray[y * w];
+                result[y * w + w - 1] = gray[y * w + w - 1];
+            }
+            
+            return result;
+        }
+
+        // CLAHE (Contrast Limited Adaptive Histogram Equalization)
+        function applyCLAHE(gray, w, h, clipLimit) {
+            const tileSize = 64; // Taille des tuiles
+            const result = new Float32Array(w * h);
+            
+            for (let ty = 0; ty < h; ty += tileSize) {
+                for (let tx = 0; tx < w; tx += tileSize) {
+                    const tileEndY = Math.min(ty + tileSize, h);
+                    const tileEndX = Math.min(tx + tileSize, w);
+                    
+                    // Calculer l'histogramme de la tuile
+                    const hist = new Array(256).fill(0);
+                    let count = 0;
+                    
+                    for (let y = ty; y < tileEndY; y++) {
+                        for (let x = tx; x < tileEndX; x++) {
+                            const val = Math.round(gray[y * w + x]);
+                            hist[val]++;
+                            count++;
+                        }
+                    }
+                    
+                    // Clip l'histogramme
+                    const limit = Math.floor(clipLimit * count / 256);
+                    let excess = 0;
+                    for (let i = 0; i < 256; i++) {
+                        if (hist[i] > limit) {
+                            excess += hist[i] - limit;
+                            hist[i] = limit;
+                        }
+                    }
+                    
+                    // Redistribuer l'excès
+                    const increment = excess / 256;
+                    for (let i = 0; i < 256; i++) {
+                        hist[i] += increment;
+                    }
+                    
+                    // Calculer la CDF
+                    const cdf = new Array(256);
+                    cdf[0] = hist[0];
+                    for (let i = 1; i < 256; i++) {
+                        cdf[i] = cdf[i - 1] + hist[i];
+                    }
+                    
+                    // Normaliser et appliquer
+                    for (let y = ty; y < tileEndY; y++) {
+                        for (let x = tx; x < tileEndX; x++) {
+                            const i = y * w + x;
+                            const val = Math.round(gray[i]);
+                            result[i] = (cdf[val] / count) * 255;
+                        }
+                    }
+                }
+            }
+            
+            return result;
+        }
+
+        function generateVolumeGuide(w, h, gray, palette) {
+            const volumeData = ctxVolume.createImageData(w, h);
+            for (let i = 0; i < gray.length; i++) {
+                let closest = palette.reduce((prev, curr) => 
+                    Math.abs(curr - gray[i]) < Math.abs(prev - gray[i]) ? curr : prev
+                );
+                const o = i * 4;
+                volumeData.data[o] = volumeData.data[o + 1] = volumeData.data[o + 2] = closest;
+                volumeData.data[o + 3] = 255;
+            }
+            ctxVolume.putImageData(volumeData, 0, 0);
+            volumeImageData = volumeData;
+        }
+
+        // STENCIL ULTRA avec Multi-Scale Canny + Morphologie
+        function generateUltraStencil(w, h, gray, lowThreshold, highThreshold, lineThickness, opacity, closing, opening, useMultiscale, useMorphology) {
+            ctxMixed.clearRect(0, 0, w, h);
+            
+            // Fond
+            if (opacity > 0 && volumeImageData) {
+                const tempVolume = document.createElement('canvas');
+                tempVolume.width = w;
+                tempVolume.height = h;
+                const tempVolumeCtx = tempVolume.getContext('2d');
+                tempVolumeCtx.putImageData(volumeImageData, 0, 0);
+                
+                ctxMixed.globalAlpha = opacity / 100;
+                ctxMixed.drawImage(tempVolume, 0, 0);
+                ctxMixed.globalAlpha = 1.0;
+            } else {
+                ctxMixed.fillStyle = '#ffffff';
+                ctxMixed.fillRect(0, 0, w, h);
+            }
+
+            let edges;
+            
+            if (useMultiscale) {
+                // Multi-Scale Canny (3 échelles)
+                const scale1 = cannyEdgeDetection(gray, w, h, lowThreshold, highThreshold);
+                const scale2 = cannyEdgeDetection(gray, w, h, lowThreshold * 0.7, highThreshold * 0.7);
+                const scale3 = cannyEdgeDetection(gray, w, h, lowThreshold * 1.3, highThreshold * 1.3);
+                
+                // Fusion des échelles
+                edges = new Uint8Array(w * h);
+                for (let i = 0; i < edges.length; i++) {
+                    edges[i] = (scale1[i] || scale2[i] || scale3[i]) ? 2 : 0;
+                }
+            } else {
+                edges = cannyEdgeDetection(gray, w, h, lowThreshold, highThreshold);
+            }
+
+            // Opérations morphologiques
+            if (useMorphology) {
+                if (closing > 0) {
+                    edges = morphologicalClosing(edges, w, h, closing);
+                }
+                if (opening > 0) {
+                    edges = morphologicalOpening(edges, w, h, opening);
+                }
+            }
+
+            // Dessiner le stencil
+            drawStencil(edges, w, h, lineThickness);
+        }
+
+        // CANNY EDGE DETECTION COMPLET
+        function cannyEdgeDetection(gray, w, h, lowThresh, highThresh) {
+            // Sobel
+            const gradientMag = new Float32Array(w * h);
+            const gradientDir = new Float32Array(w * h);
+            const sobelX = [-1, 0, 1, -2, 0, 2, -1, 0, 1];
+            const sobelY = [-1, -2, -1, 0, 0, 0, 1, 2, 1];
+            
+            for (let y = 1; y < h - 1; y++) {
+                for (let x = 1; x < w - 1; x++) {
+                    const i = y * w + x;
+                    let gx = 0, gy = 0;
+                    
+                    for (let ky = -1; ky <= 1; ky++) {
+                        for (let kx = -1; kx <= 1; kx++) {
+                            const idx = (y + ky) * w + (x + kx);
+                            const kernelIdx = (ky + 1) * 3 + (kx + 1);
+                            gx += gray[idx] * sobelX[kernelIdx];
+                            gy += gray[idx] * sobelY[kernelIdx];
+                        }
+                    }
+                    
+                    gradientMag[i] = Math.sqrt(gx * gx + gy * gy);
+                    gradientDir[i] = Math.atan2(gy, gx);
+                }
+            }
+
+            // Non-maximum suppression
+            const nms = new Float32Array(w * h);
+            for (let y = 1; y < h - 1; y++) {
+                for (let x = 1; x < w - 1; x++) {
+                    const i = y * w + x;
+                    const angle = gradientDir[i];
+                    const mag = gradientMag[i];
+                    
+                    let neighbor1 = 0, neighbor2 = 0;
+                    const deg = (angle * 180 / Math.PI + 180) % 180;
+                    
+                    if (deg < 22.5 || deg >= 157.5) {
+                        neighbor1 = gradientMag[i - 1];
+                        neighbor2 = gradientMag[i + 1];
+                    } else if (deg >= 22.5 && deg < 67.5) {
+                        neighbor1 = gradientMag[i - w + 1];
+                        neighbor2 = gradientMag[i + w - 1];
+                    } else if (deg >= 67.5 && deg < 112.5) {
+                        neighbor1 = gradientMag[i - w];
+                        neighbor2 = gradientMag[i + w];
+                    } else {
+                        neighbor1 = gradientMag[i - w - 1];
+                        neighbor2 = gradientMag[i + w + 1];
+                    }
+                    
+                    if (mag >= neighbor1 && mag >= neighbor2) {
+                        nms[i] = mag;
+                    }
+                }
+            }
+
+            // Double threshold + Hystérésis
+            const edges = new Uint8Array(w * h);
+            const WEAK = 1, STRONG = 2;
+            
+            for (let i = 0; i < nms.length; i++) {
+                if (nms[i] >= highThresh) edges[i] = STRONG;
+                else if (nms[i] >= lowThresh) edges[i] = WEAK;
+            }
+
+            // Hystérésis itérative
+            let changed = true;
+            let iterations = 0;
+            while (changed && iterations < 5) {
+                changed = false;
+                iterations++;
+                
+                for (let y = 1; y < h - 1; y++) {
+                    for (let x = 1; x < w - 1; x++) {
+                        const i = y * w + x;
+                        if (edges[i] === WEAK) {
+                            const neighbors = [
+                                edges[i - w - 1], edges[i - w], edges[i - w + 1],
+                                edges[i - 1], edges[i + 1],
+                                edges[i + w - 1], edges[i + w], edges[i + w + 1]
+                            ];
+                            
+                            if (neighbors.includes(STRONG)) {
+                                edges[i] = STRONG;
+                                changed = true;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Supprimer weak edges
+            for (let i = 0; i < edges.length; i++) {
+                if (edges[i] === WEAK) edges[i] = 0;
+            }
+
+            return edges;
+        }
+
+        // MORPHOLOGICAL CLOSING (Dilatation puis Érosion)
+        function morphologicalClosing(edges, w, h, iterations) {
+            let result = new Uint8Array(edges);
+            for (let iter = 0; iter < iterations; iter++) {
+                result = dilate(result, w, h);
+                result = erode(result, w, h);
+            }
+            return result;
+        }
+
+        // MORPHOLOGICAL OPENING (Érosion puis Dilatation)
+        function morphologicalOpening(edges, w, h, iterations) {
+            let result = new Uint8Array(edges);
+            for (let iter = 0; iter < iterations; iter++) {
+                result = erode(result, w, h);
+                result = dilate(result, w, h);
+            }
+            return result;
+        }
+
+        function dilate(edges, w, h) {
+            const result = new Uint8Array(w * h);
+            for (let y = 1; y < h - 1; y++) {
+                for (let x = 1; x < w - 1; x++) {
+                    const i = y * w + x;
+                    const neighbors = [
+                        edges[i - w - 1], edges[i - w], edges[i - w + 1],
+                        edges[i - 1], edges[i], edges[i + 1],
+                        edges[i + w - 1], edges[i + w], edges[i + w + 1]
+                    ];
+                    result[i] = Math.max(...neighbors);
+                }
+            }
+            return result;
+        }
+
+        function erode(edges, w, h) {
+            const result = new Uint8Array(w * h);
+            for (let y = 1; y < h - 1; y++) {
+                for (let x = 1; x < w - 1; x++) {
+                    const i = y * w + x;
+                    const neighbors = [
+                        edges[i - w - 1], edges[i - w], edges[i - w + 1],
+                        edges[i - 1], edges[i], edges[i + 1],
+                        edges[i + w - 1], edges[i + w], edges[i + w + 1]
+                    ];
+                    result[i] = Math.min(...neighbors);
+                }
+            }
+            return result;
+        }
+
+        function drawStencil(edges, w, h, lineThickness) {
+            const stencilCanvas = document.createElement('canvas');
+            stencilCanvas.width = w;
+            stencilCanvas.height = h;
+            const stencilCtx = stencilCanvas.getContext('2d');
+            const stencilData = stencilCtx.createImageData(w, h);
+            
+            for (let i = 0; i < stencilData.data.length; i += 4) {
+                stencilData.data[i + 3] = 0;
+            }
+
+            const thickness = Math.max(0.5, lineThickness);
+            const intensity = isInverted ? 255 : 0;
+            
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const i = y * w + x;
+                    if (edges[i] === 2) {
+                        const o = i * 4;
+                        stencilData.data[o] = stencilData.data[o + 1] = stencilData.data[o + 2] = intensity;
+                        stencilData.data[o + 3] = 255;
+                        
+                        if (thickness > 1) {
+                            const thickInt = Math.ceil(thickness);
+                            for (let dy = -thickInt; dy <= thickInt; dy++) {
+                                for (let dx = -thickInt; dx <= thickInt; dx++) {
+                                    if (dx === 0 && dy === 0) continue;
+                                    const dist = Math.sqrt(dx * dx + dy * dy);
+                                    if (dist > thickness) continue;
+                                    
+                                    const ny = y + dy;
+                                    const nx = x + dx;
+                                    if (ny >= 0 && ny < h && nx >= 0 && nx < w) {
+                                        const ni = ny * w + nx;
+                                        const no = ni * 4;
+                                        const alpha = Math.round(255 * Math.max(0, 1 - dist / thickness));
+                                        if (alpha > stencilData.data[no + 3]) {
+                                            stencilData.data[no] = stencilData.data[no + 1] = stencilData.data[no + 2] = intensity;
+                                            stencilData.data[no + 3] = alpha;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            stencilCtx.putImageData(stencilData, 0, 0);
+            ctxMixed.drawImage(stencilCanvas, 0, 0);
+        }
+
+        function updateInkLegend(palette) {
+            document.getElementById('ink-legend').innerHTML = palette.map((c, i) => `
+                <div class="flex flex-col items-center gap-1.5">
+                    <div class="ink-pastille" style="background:rgb(${c},${c},${c}); border-color: ${c > 200 ? '#666' : '#333'}"></div>
+                    <div class="text-center">
+                        <p class="text-[8px] font-black text-white">${LABELS[i]}</p>
+                        <p class="text-[7px] font-bold text-zinc-500">${Math.round((c/255)*100)}%</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Event Listeners
+        const controls = ['sigma-slider', 'sharpen-slider', 'clahe-slider', 'low-threshold', 'high-threshold', 
+                         'closing-slider', 'opening-slider', 'line-thickness', 'ink-set', 'opacity-slider',
+                         'multiscale', 'morphology', 'adaptive-gaussian'];
+        controls.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', process);
+        });
+
+        // Bouton Comparer
+        const btnCompare = document.getElementById('btn-compare');
+        btnCompare.addEventListener('mousedown', () => {
+            if (!activeImg) return;
+            isComparing = true;
+            btnCompare.classList.add('active');
+            ctxMixed.clearRect(0, 0, cMixed.width, cMixed.height);
+            ctxMixed.drawImage(activeImg, 0, 0);
+        });
+
+        btnCompare.addEventListener('mouseup', () => {
+            if (!isComparing) return;
+            isComparing = false;
+            btnCompare.classList.remove('active');
+            process();
+        });
+
+        btnCompare.addEventListener('mouseleave', () => {
+            if (!isComparing) return;
+            isComparing = false;
+            btnCompare.classList.remove('active');
+            process();
+        });
+
+        // Bouton Inverser
+        document.getElementById('btn-invert').addEventListener('click', () => {
+            isInverted = !isInverted;
+            document.getElementById('btn-invert').classList.toggle('active');
+            if (activeImg) process();
+        });
+
+        // Export
+        function exportStencil() {
+            if (!activeImg) {
+                alert('Chargez une image d\'abord !');
+                return;
+            }
+            const link = document.createElement('a');
+            link.href = cMixed.toDataURL("image/png");
+            link.download = `STENCIL_ULTRA_${Date.now()}.png`;
+            link.click();
+        }
+    </script>
+</body>
+</html>
